@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: tech-blog
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  r2dbc:
+    url: r2dbc:h2:file:///./data/tech-blog-db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ${BLOG_H2_PASSWORD:}
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: never
+  web:
+    resources:
+      static-locations: classpath:/static/
+  codec:
+    max-in-memory-size: 20MB
+
+server:
+  port: ${SERVER_PORT:8090}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+blog:
+  jwt-secret: ${BLOG_JWT_SECRET:tech-blog-dev-jwt-secret-change-me-32b}
+  jwt-ttl-hours: ${BLOG_JWT_TTL_HOURS:720}
+  admin-username: ${BLOG_ADMIN_USER:admin}
+  admin-password: ${BLOG_ADMIN_PASSWORD:admin123}
+  upload-dir: ${BLOG_UPLOAD_DIR:./uploads}
+  cors-origins: ${BLOG_CORS_ORIGINS:http://127.0.0.1:5178,http://localhost:5178}

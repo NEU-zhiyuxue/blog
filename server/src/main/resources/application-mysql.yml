@@ -1,0 +1,16 @@
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  r2dbc:
+    url: ${BLOG_R2DBC_URL:r2dbc:mysql://127.0.0.1:3306/tech_blog?sslMode=disabled}
+    username: ${BLOG_DB_USER:blog}
+    password: ${BLOG_DB_PASSWORD:blog}
+  datasource:
+    url: ${BLOG_JDBC_URL:jdbc:mysql://127.0.0.1:3306/tech_blog?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${BLOG_DB_USER:blog}
+    password: ${BLOG_DB_PASSWORD:blog}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
