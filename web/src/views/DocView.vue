@@ -102,10 +102,18 @@ function applyHtml(html) {
   return d.innerHTML
 }
 
+function resetScroll() {
+  const main = document.querySelector('.main')
+  if (main) main.scrollTop = 0
+  window.scrollTo(0, 0)
+}
+
 async function load() {
   error.value = ''
   doc.value = null
   outline.value = []
+  comments.value = []
+  resetScroll()
   try {
     const res = await api(`/api/public/kb/${route.params.kb}/${route.params.doc}`)
     doc.value = res.document
@@ -118,6 +126,7 @@ async function load() {
       outline.value = buildOutline(proseEl.value.innerHTML)
       bindSpy()
     }
+    resetScroll()
     if (doc.value?.id) {
       const c = await api(`/api/public/documents/${doc.value.id}/comments`)
       comments.value = c.items || []

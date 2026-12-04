@@ -196,9 +196,15 @@ function restoreScroll() {
   const main = document.querySelector('.kb-work-main')
   if (!main) return
   const raw = sessionStorage.getItem(scrollKey())
-  if (raw == null) return
+  if (raw == null) {
+    main.scrollTop = 0
+    return
+  }
   const y = Number(raw)
-  if (!Number.isFinite(y)) return
+  if (!Number.isFinite(y)) {
+    main.scrollTop = 0
+    return
+  }
   requestAnimationFrame(() => { main.scrollTop = y })
 }
 

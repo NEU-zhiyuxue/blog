@@ -31,7 +31,7 @@
           <svg class="book-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 6.2c-1.7-1.1-3.8-1.6-6.5-1.4v13.2c2.7-.2 4.8.3 6.5 1.4 1.7-1.1 3.8-1.6 6.5-1.4V4.8c-2.7-.2-4.8.3-6.5 1.4z"/><path d="M12 6.2v13.2"/></svg>
           <span class="kb-card-title">{{ kb.title }}</span>
         </div>
-        <div v-for="doc in recentOf(kb)" :key="doc.path" class="kb-card-doc">
+        <div v-for="doc in recentOf(kb)" :key="doc.path || doc.docSlug" class="kb-card-doc">
           <span>{{ doc.title }}</span>
           <span>{{ formatTime(doc.updatedAt) }}</span>
         </div>
@@ -52,6 +52,9 @@ const loading = ref(true)
 const error = ref('')
 
 function recentOf(kb) {
+  if (Array.isArray(kb.recentDocuments) && kb.recentDocuments.length) {
+    return kb.recentDocuments.slice(0, 3)
+  }
   return (data.recentDocuments || []).filter(d => d.kbSlug === kb.kbSlug).slice(0, 3)
 }
 

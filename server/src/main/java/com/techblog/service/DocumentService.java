@@ -208,31 +208,42 @@ public class DocumentService {
         return userRepo.findAll().next()
                 .switchIfEmpty(Mono.error(ApiException.notFound("站点未初始化")))
                 .flatMap(user -> kbRepo.findByVisibilityOrderBySortOrderAscUpdatedAtDesc("public")
-                        .map(this::kbBrief)
-                        .collectList()
-                        .flatMap(kbs -> docRepo.findRecentPublished(30)
-                                .flatMap(doc -> kbRepo.findById(doc.getKbId())
-                                        .map(kb -> {
-                                            Map<String, Object> m = new HashMap<>();
-                                            m.put("docSlug", doc.getDocSlug());
-                                            m.put("title", doc.getTitle());
-                                            m.put("updatedAt", doc.getUpdatedAt());
-                                            m.put("kbSlug", kb.getKbSlug());
-                                            m.put("kbTitle", kb.getTitle());
-                                            m.put("accountSlug", user.getAccountSlug());
-                                            m.put("path", "/" + kb.getKbSlug() + "/" + doc.getDocSlug());
-                                            return m;
-                                        }))
+                        .concatMap(kb -> docRepo.findRecentPublishedByKbId(kb.getId(), 3)
+                                .map(doc -> {
+                                    Map<String, Object> row = new HashMap<>();
+                                    row.put("docSlug", doc.getDocSlug());
+                                    row.put("title", doc.getTitle());
+                                    row.put("updatedAt", doc.getUpdatedAt());
+                                    row.put("kbSlug", kb.getKbSlug());
+                                    row.put("kbTitle", kb.getTitle());
+                                    row.put("accountSlug", user.getAccountSlug());
+                                    row.put("path", "/" + kb.getKbSlug() + "/" + doc.getDocSlug());
+                                    return row;
+                                })
                                 .collectList()
-                                .map(recent -> {
-                                    Map<String, Object> result = new HashMap<>();
-                                    result.put("accountSlug", user.getAccountSlug());
-                                    result.put("displayName", user.getDisplayName());
-                                    result.put("knowledgeBases", kbs);
-                                    result.put("recentDocuments", recent);
-                                    cacheService.put(cacheKey, result);
-                                    return result;
-                                })));
+                                .map(docs -> {
+                                    Map<String, Object> brief = kbBrief(kb);
+                                    brief.put("recentDocuments", docs);
+                                    return brief;
+                                }))
+                        .collectList()
+                        .map(kbs -> {
+                            List<Map<String, Object>> recent = kbs.stream()
+                                    .flatMap(kb -> {
+                                        @SuppressWarnings("unchecked")
+                                        List<Map<String, Object>> docs = (List<Map<String, Object>>) kb.get("recentDocuments");
+                                        return docs == null ? java.util.stream.Stream.<Map<String, Object>>empty() : docs.stream();
+                                    })
+                                    .limit(30)
+                                    .toList();
+                            Map<String, Object> result = new HashMap<>();
+                            result.put("accountSlug", user.getAccountSlug());
+                            result.put("displayName", user.getDisplayName());
+                            result.put("knowledgeBases", kbs);
+                            result.put("recentDocuments", recent);
+                            cacheService.put(cacheKey, result);
+                            return result;
+                        }));
     }
 
     public Mono<Map<String, Object>> search(String q, int page, int size) {

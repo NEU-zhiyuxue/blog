@@ -63,9 +63,15 @@ function restoreScroll() {
   const main = document.querySelector('.kb-work-main')
   if (!main) return
   const raw = sessionStorage.getItem(scrollKey())
-  if (raw == null) return
+  if (raw == null) {
+    main.scrollTop = 0
+    return
+  }
   const y = Number(raw)
-  if (!Number.isFinite(y)) return
+  if (!Number.isFinite(y)) {
+    main.scrollTop = 0
+    return
+  }
   requestAnimationFrame(() => {
     main.scrollTop = y
   })
@@ -126,6 +132,8 @@ async function load() {
     docChrome.demo = false
     docChrome.tool = 'loupe'
   }
+  const main = document.querySelector('.kb-work-main')
+  if (main) main.scrollTop = 0
   try {
     const res = await api(`/api/admin/documents/${route.params.id}`)
     doc.value = res
