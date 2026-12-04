@@ -63,10 +63,6 @@
       <input ref="fileInput" type="file" accept="image/*" hidden @change="onImage" />
       <input ref="videoInput" type="file" accept="video/*" hidden @change="onVideo" />
       <input ref="localFileInput" type="file" hidden @change="onLocalFile" />
-      <div class="editor-actions">
-        <button class="btn ghost" type="button" @click="save('draft')" :disabled="saving">存草稿</button>
-        <button class="btn" type="button" @click="save('published')" :disabled="saving">发布</button>
-      </div>
     </div>
     <div class="editor-canvas doc-sheet">
       <input class="title-input" v-model="title" />
@@ -112,6 +108,8 @@ import { FileBlock } from '../../editor/fileBlock'
 import { DocVideo } from '../../editor/video'
 import { RichLink } from '../../editor/richLink'
 import { promptDialog } from '../../dialog'
+
+const docChrome = inject('docChrome', null)
 
 const DocLink = Link.extend({
   parseHTML() {
@@ -275,6 +273,7 @@ function scheduleAutosave() {
 async function save(status, stay) {
   if (!editor.value) return
   saving.value = true
+  if (docChrome) docChrome.saving = true
   error.value = ''
   try {
     const body = {
@@ -300,7 +299,15 @@ async function save(status, stay) {
     error.value = e.message
   } finally {
     saving.value = false
+    if (docChrome) docChrome.saving = false
   }
+}
+
+function bindChrome() {
+  if (!docChrome) return
+  docChrome.saving = saving.value
+  docChrome.saveDraft = () => save('draft')
+  docChrome.publish = () => save('published')
 }
 
 async function insertMath(display) {
@@ -450,6 +457,7 @@ function closeInsert() {
 }
 
 onMounted(() => {
+  bindChrome()
   load()
   window.addEventListener('click', closeInsert)
 })
@@ -467,6 +475,11 @@ onBeforeUnmount(() => {
   editor.value?.destroy()
   if (adminDocTitle) adminDocTitle.value = ''
   if (adminOutline) adminOutline.value = []
+  if (docChrome) {
+    docChrome.saving = false
+    docChrome.saveDraft = () => {}
+    docChrome.publish = () => {}
+  }
   window.removeEventListener('click', closeInsert)
 })
 </script>

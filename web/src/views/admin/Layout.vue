@@ -24,7 +24,25 @@
           </button>
           {{ pageTitle }}
         </div>
-        <button class="btn ghost" type="button" @click="logout">退出</button>
+        <div class="topbar-right">
+          <template v-if="inDoc && editing">
+            <button class="btn ghost" type="button" :disabled="docChrome.saving" @click="docChrome.saveDraft()">存草稿</button>
+            <button class="btn" type="button" :disabled="docChrome.saving" @click="docChrome.publish()">发布</button>
+          </template>
+          <template v-else-if="inDoc">
+            <button class="btn ghost" type="button" :class="{ on: docChrome.demo }" @click="docChrome.toggleDemo()">{{ docChrome.demo ? '退出演示' : '演示' }}</button>
+            <template v-if="docChrome.demo">
+              <button class="btn ghost" type="button" :class="{ on: docChrome.tool === 'loupe' }" @click="docChrome.tool = 'loupe'">放大镜</button>
+              <button class="btn ghost" type="button" :class="{ on: docChrome.tool === 'pen' }" @click="docChrome.tool = 'pen'">彩笔</button>
+              <label v-if="docChrome.tool === 'pen'" class="demo-color" title="笔色">
+                <input type="color" v-model="docChrome.penColor" />
+              </label>
+              <button v-if="docChrome.tool === 'pen'" class="btn ghost" type="button" @click="docChrome.clearInk()">清除批注</button>
+            </template>
+            <button class="btn" type="button" @click="docChrome.toEdit()">编辑</button>
+          </template>
+          <button v-else-if="isHome" class="btn ghost" type="button" @click="logout">退出</button>
+        </div>
       </header>
       <main class="main" :class="{ 'main-flush': inDoc }">
         <router-view />
@@ -34,7 +52,7 @@
 </template>
 
 <script setup>
-import { computed, provide, ref, watch } from 'vue'
+import { computed, provide, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearToken } from '../../api'
 import logo from '../../assets/zhiyuxue.jpg'
@@ -45,9 +63,23 @@ const docTitle = ref('')
 const sideOpen = ref(false)
 provide('adminDocTitle', docTitle)
 
+const docChrome = reactive({
+  demo: false,
+  tool: 'loupe',
+  penColor: '#e11d48',
+  saving: false,
+  toggleDemo() {},
+  clearInk() {},
+  toEdit() {},
+  saveDraft() {},
+  publish() {}
+})
+provide('docChrome', docChrome)
+
 const editing = computed(() => route.name === 'admin-edit')
 const inDoc = computed(() => route.name === 'admin-edit' || route.name === 'admin-read')
 const inKb = computed(() => route.name === 'admin-docs' || inDoc.value)
+const isHome = computed(() => route.name === 'admin-kbs')
 const pageTitle = computed(() => {
   if (inDoc.value) return docTitle.value || (editing.value ? '编辑' : '文章')
   if (route.name === 'admin-kbs' || route.name === 'admin-docs') return '知识库'

@@ -1,17 +1,5 @@
 <template>
   <div class="read-page" :class="{ 'demo-active': demo }">
-    <div class="read-bar">
-      <button class="btn ghost" type="button" :class="{ on: demo }" @click="toggleDemo">{{ demo ? '退出演示' : '演示' }}</button>
-      <template v-if="demo">
-        <button class="btn ghost" type="button" :class="{ on: tool === 'loupe' }" @click="tool = 'loupe'">放大镜</button>
-        <button class="btn ghost" type="button" :class="{ on: tool === 'pen' }" @click="tool = 'pen'">彩笔</button>
-        <label v-if="tool === 'pen'" class="demo-color" title="笔色">
-          <input type="color" v-model="penColor" />
-        </label>
-        <button v-if="tool === 'pen'" class="btn ghost" type="button" @click="clearInk">清除批注</button>
-      </template>
-      <button class="btn" type="button" @click="toEdit">编辑</button>
-    </div>
     <div class="demo-stage" ref="stageEl">
       <div class="doc-body doc-sheet" ref="bodyEl">
         <p v-if="error" class="error">{{ error }}</p>
@@ -50,6 +38,7 @@ const route = useRoute()
 const router = useRouter()
 const adminDocTitle = inject('adminDocTitle', null)
 const adminOutline = inject('adminOutline', null)
+const docChrome = inject('docChrome', null)
 const doc = ref(null)
 const error = ref('')
 const proseEl = ref(null)
@@ -89,8 +78,10 @@ function toEdit() {
 
 function toggleDemo() {
   demo.value = !demo.value
+  if (docChrome) docChrome.demo = demo.value
   if (!demo.value) {
     tool.value = 'loupe'
+    if (docChrome) docChrome.tool = 'loupe'
   } else {
     nextTick(() => {
       demoRef.value?.syncClone?.()
@@ -101,6 +92,16 @@ function toggleDemo() {
 
 function clearInk() {
   demoRef.value?.clearInk?.()
+}
+
+function bindChrome() {
+  if (!docChrome) return
+  docChrome.demo = demo.value
+  docChrome.tool = tool.value
+  docChrome.penColor = penColor.value
+  docChrome.toggleDemo = toggleDemo
+  docChrome.clearInk = clearInk
+  docChrome.toEdit = toEdit
 }
 
 function applyHtml(html) {
@@ -121,6 +122,10 @@ async function load() {
   error.value = ''
   doc.value = null
   demo.value = false
+  if (docChrome) {
+    docChrome.demo = false
+    docChrome.tool = 'loupe'
+  }
   try {
     const res = await api(`/api/admin/documents/${route.params.id}`)
     doc.value = res
@@ -139,8 +144,19 @@ async function load() {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  bindChrome()
+  load()
+})
 watch(() => route.params.id, load)
+watch(tool, (v) => { if (docChrome) docChrome.tool = v })
+watch(penColor, (v) => { if (docChrome) docChrome.penColor = v })
+watch(() => docChrome && docChrome.tool, (v) => {
+  if (v && v !== tool.value) tool.value = v
+})
+watch(() => docChrome && docChrome.penColor, (v) => {
+  if (v && v !== penColor.value) penColor.value = v
+})
 watch(() => adminDocTitle && adminDocTitle.value, (v) => {
   if (doc.value && v && v !== '编辑') doc.value.title = v
 })
@@ -148,5 +164,11 @@ onBeforeUnmount(() => {
   saveScroll()
   if (adminDocTitle) adminDocTitle.value = ''
   if (adminOutline) adminOutline.value = []
+  if (docChrome) {
+    docChrome.demo = false
+    docChrome.toggleDemo = () => {}
+    docChrome.clearInk = () => {}
+    docChrome.toEdit = () => {}
+  }
 })
 </script>
