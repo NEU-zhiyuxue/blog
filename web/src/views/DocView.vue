@@ -96,7 +96,7 @@ function applyHtml(html) {
     if (!el.id) el.id = `h-${i}`
   })
   d.querySelectorAll('p').forEach(p => {
-    if (!p.textContent && !p.querySelector('img,video,br,canvas,svg')) {
+    if (!p.textContent && !p.querySelector('img,video,br,canvas,svg,[data-type],[data-latex]')) {
       p.innerHTML = '<br>'
     }
   })
