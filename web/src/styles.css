@@ -1604,7 +1604,6 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
   gap: 4px;
 }
 .share-expired { color: var(--danger); }
-.danger-text { color: var(--danger); }
 
 @media (max-width: 960px) {
   .menu-btn { display: inline-flex; }
