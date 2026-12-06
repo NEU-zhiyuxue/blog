@@ -2,6 +2,7 @@ package com.techblog.web;
 
 import com.techblog.service.CommentService;
 import com.techblog.service.DocumentService;
+import com.techblog.service.KbShareService;
 import com.techblog.service.KnowledgeBaseService;
 import com.techblog.web.dto.CommentRequest;
 import jakarta.validation.Valid;
@@ -22,15 +23,18 @@ public class PublicController {
     private final DocumentService documentService;
     private final KnowledgeBaseService kbService;
     private final CommentService commentService;
+    private final KbShareService shareService;
 
     public PublicController(
             DocumentService documentService,
             KnowledgeBaseService kbService,
-            CommentService commentService
+            CommentService commentService,
+            KbShareService shareService
     ) {
         this.documentService = documentService;
         this.kbService = kbService;
         this.commentService = commentService;
+        this.shareService = shareService;
     }
 
     @GetMapping("/home")
@@ -55,6 +59,16 @@ public class PublicController {
     @GetMapping("/kb/{kb}/{doc}")
     public Mono<Map<String, Object>> doc(@PathVariable String kb, @PathVariable String doc) {
         return documentService.publicDoc(kb, doc);
+    }
+
+    @GetMapping("/share/{token}")
+    public Mono<Map<String, Object>> sharedKb(@PathVariable String token) {
+        return shareService.sharedKbPage(token);
+    }
+
+    @GetMapping("/share/{token}/{doc}")
+    public Mono<Map<String, Object>> sharedDoc(@PathVariable String token, @PathVariable String doc) {
+        return shareService.sharedDoc(token, doc);
     }
 
     @GetMapping("/documents/{id}/comments")

@@ -41,6 +41,9 @@
             </template>
             <button class="btn" type="button" @click="docChrome.toEdit()">编辑</button>
           </template>
+          <template v-else-if="inKb">
+            <button class="btn ghost" type="button" @click="shareOpen = true">分享</button>
+          </template>
           <button v-else-if="isHome" class="btn ghost" type="button" @click="logout">退出</button>
         </div>
       </header>
@@ -48,6 +51,12 @@
         <router-view />
       </main>
     </div>
+    <KbShareModal
+      v-if="inKb && route.params.kbId"
+      :open="shareOpen"
+      :kb-id="route.params.kbId"
+      @close="shareOpen = false"
+    />
   </div>
 </template>
 
@@ -56,11 +65,13 @@ import { computed, provide, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { clearToken } from '../../api'
 import logo from '../../assets/zhiyuxue.jpg'
+import KbShareModal from '../../components/KbShareModal.vue'
 
 const route = useRoute()
 const router = useRouter()
 const docTitle = ref('')
 const sideOpen = ref(false)
+const shareOpen = ref(false)
 provide('adminDocTitle', docTitle)
 
 const docChrome = reactive({
@@ -88,7 +99,10 @@ const pageTitle = computed(() => {
   return '知识库'
 })
 
-watch(() => route.fullPath, () => { sideOpen.value = false })
+watch(() => route.fullPath, () => {
+  sideOpen.value = false
+  shareOpen.value = false
+})
 
 function logout() {
   clearToken()

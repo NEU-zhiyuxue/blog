@@ -89,6 +89,8 @@ provide('visitorTree', tree)
 provide('visitorError', error)
 provide('visitorDocTitle', docTitle)
 provide('visitorCollapsed', collapsed)
+provide('visitorBasePath', basePath)
+provide('visitorShareToken', computed(() => null))
 
 function toggle(id) {
   const next = new Set(collapsed.value)

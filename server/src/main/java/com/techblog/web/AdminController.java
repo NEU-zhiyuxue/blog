@@ -3,12 +3,14 @@ package com.techblog.web;
 import com.techblog.service.AuthService;
 import com.techblog.service.CommentService;
 import com.techblog.service.DocumentService;
+import com.techblog.service.KbShareService;
 import com.techblog.service.KnowledgeBaseService;
 import com.techblog.service.UploadService;
 import com.techblog.web.dto.CommentRequest;
 import com.techblog.web.dto.DocRequest;
 import com.techblog.web.dto.KbRequest;
 import com.techblog.web.dto.LoginRequest;
+import com.techblog.web.dto.ShareRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.multipart.FilePart;
@@ -35,19 +37,22 @@ public class AdminController {
     private final DocumentService documentService;
     private final CommentService commentService;
     private final UploadService uploadService;
+    private final KbShareService shareService;
 
     public AdminController(
             AuthService authService,
             KnowledgeBaseService kbService,
             DocumentService documentService,
             CommentService commentService,
-            UploadService uploadService
+            UploadService uploadService,
+            KbShareService shareService
     ) {
         this.authService = authService;
         this.kbService = kbService;
         this.documentService = documentService;
         this.commentService = commentService;
         this.uploadService = uploadService;
+        this.shareService = shareService;
     }
 
     @PostMapping("/login")
@@ -85,6 +90,21 @@ public class AdminController {
     @DeleteMapping("/knowledge-bases/{id}")
     public Mono<Map<String, Object>> deleteKb(@PathVariable Long id) {
         return kbService.delete(id).thenReturn(Map.of("ok", true));
+    }
+
+    @GetMapping("/knowledge-bases/{kbId}/shares")
+    public Mono<Map<String, Object>> listShares(@PathVariable Long kbId) {
+        return shareService.list(kbId).map(items -> Map.of("items", items));
+    }
+
+    @PostMapping("/knowledge-bases/{kbId}/shares")
+    public Mono<Map<String, Object>> createShare(@PathVariable Long kbId, @Valid @RequestBody ShareRequest req) {
+        return shareService.create(kbId, req.duration()).map(item -> Map.of("ok", true, "item", item));
+    }
+
+    @DeleteMapping("/knowledge-bases/{kbId}/shares/{shareId}")
+    public Mono<Map<String, Object>> deleteShare(@PathVariable Long kbId, @PathVariable Long shareId) {
+        return shareService.delete(kbId, shareId).thenReturn(Map.of("ok", true));
     }
 
     @GetMapping("/knowledge-bases/{kbId}/documents")

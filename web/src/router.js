@@ -15,6 +15,7 @@ import AdminPreview from './views/admin/Preview.vue'
 import AdminEditor from './views/admin/Editor.vue'
 import AdminRecycle from './views/admin/Recycle.vue'
 import AdminComments from './views/admin/Comments.vue'
+import ShareFrame from './views/ShareFrame.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -36,6 +37,14 @@ const router = createRouter({
         ] },
         { path: 'recycle', name: 'admin-recycle', component: AdminRecycle },
         { path: 'comments', name: 'admin-comments', component: AdminComments }
+      ]
+    },
+    {
+      path: '/s/:token',
+      component: ShareFrame,
+      children: [
+        { path: '', name: 'share-kb', component: KbView },
+        { path: ':doc', name: 'share-doc', component: DocView }
       ]
     },
     { path: '/:legacy/:kb/:doc', redirect: to => String(to.params.legacy).startsWith('author-') ? `/${to.params.kb}/${to.params.doc}` : `/${to.params.legacy}/${to.params.kb}` },

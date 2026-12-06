@@ -170,6 +170,10 @@ public class DocumentService {
                         .flatMap(user -> loadPublicDoc(user, kb, docSlug, cacheKey)));
     }
 
+    public Mono<Map<String, Object>> loadSharedDoc(SiteUser user, KnowledgeBase kb, String docSlug) {
+        return loadPublicDoc(user, kb, docSlug, null);
+    }
+
     private Mono<Map<String, Object>> loadPublicDoc(
             SiteUser user,
             KnowledgeBase kb,
@@ -192,7 +196,9 @@ public class DocumentService {
                     result.put("knowledgeBase", kbBrief(kb));
                     result.put("document", toPublicDoc(doc, tuple.getT2()));
                     result.put("tree", tuple.getT1());
-                    cacheService.put(cacheKey, result);
+                    if (cacheKey != null) {
+                        cacheService.put(cacheKey, result);
+                    }
                     return result;
                 }));
     }

@@ -56,6 +56,7 @@ import { paintMath } from '../editor/math'
 
 const route = useRoute()
 const visitorDocTitle = inject('visitorDocTitle', null)
+const visitorShareToken = inject('visitorShareToken', null)
 const doc = ref(null)
 const comments = ref([])
 const outline = ref([])
@@ -115,7 +116,10 @@ async function load() {
   comments.value = []
   resetScroll()
   try {
-    const res = await api(`/api/public/kb/${route.params.kb}/${route.params.doc}`)
+    const token = visitorShareToken?.value || route.params.token
+    const res = token
+      ? await api(`/api/public/share/${token}/${route.params.doc}`)
+      : await api(`/api/public/kb/${route.params.kb}/${route.params.doc}`)
     doc.value = res.document
     if (visitorDocTitle) visitorDocTitle.value = doc.value?.title || ''
     await nextTick()
@@ -159,5 +163,5 @@ onBeforeUnmount(() => {
   spy?.disconnect()
   if (visitorDocTitle) visitorDocTitle.value = ''
 })
-watch(() => [route.params.kb, route.params.doc], load)
+watch(() => [route.params.kb, route.params.token, route.params.doc], load)
 </script>

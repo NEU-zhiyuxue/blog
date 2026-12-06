@@ -14,7 +14,7 @@ import java.util.Set;
 
 @Component
 public class BootstrapRunner implements ApplicationRunner {
-    private static final Set<String> RESERVED = Set.of("admin", "api", "assets", "uploads", "actuator", "search");
+    private static final Set<String> RESERVED = Set.of("admin", "api", "assets", "uploads", "actuator", "search", "s");
 
     private final SiteUserRepository userRepo;
     private final BlogProperties props;
