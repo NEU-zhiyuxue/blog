@@ -61,7 +61,7 @@ java -jar target/tech-blog-server-1.0.0.jar
 
 Open `http://127.0.0.1:8090/`
 
-Default login: `admin` / `admin123` (override via env).
+Local defaults come from `deploy/.env.example` (`BLOG_ADMIN_USER` / `BLOG_ADMIN_PASSWORD`). **Change the password and `BLOG_JWT_SECRET` before production; never commit a real `.env`.**
 
 ### Frontend HMR (optional)
 
@@ -81,8 +81,8 @@ Copy `deploy/.env.example` to `.env` next to the JAR. Common keys:
 | `SERVER_PORT` | Port | `8090` |
 | `SERVER_ADDRESS` | Bind address | `0.0.0.0` |
 | `BLOG_ADMIN_USER` | Admin username | `admin` |
-| `BLOG_ADMIN_PASSWORD` | Admin password | `admin123` |
-| `BLOG_JWT_SECRET` | JWT secret (use a long random string) | — |
+| `BLOG_ADMIN_PASSWORD` | Admin password | `change-me` |
+| `BLOG_JWT_SECRET` | JWT secret (use a long random string) | placeholder — must change |
 | `BLOG_CORS_ORIGINS` | CORS allow-list, comma-separated | local Vite origins |
 | `BLOG_UPLOAD_DIR` | Upload directory | `./uploads` |
 
