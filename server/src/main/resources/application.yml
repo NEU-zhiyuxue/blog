@@ -29,9 +29,10 @@ management:
         include: health,info
 
 blog:
-  jwt-secret: ${BLOG_JWT_SECRET:tech-blog-dev-jwt-secret-change-me-32b}
+  # 生产环境务必通过环境变量覆盖，勿把真实密钥写入仓库
+  jwt-secret: ${BLOG_JWT_SECRET:change-me-to-a-long-random-string-32chars}
   jwt-ttl-hours: ${BLOG_JWT_TTL_HOURS:720}
   admin-username: ${BLOG_ADMIN_USER:admin}
-  admin-password: ${BLOG_ADMIN_PASSWORD:admin123}
+  admin-password: ${BLOG_ADMIN_PASSWORD:change-me}
   upload-dir: ${BLOG_UPLOAD_DIR:./uploads}
   cors-origins: ${BLOG_CORS_ORIGINS:http://127.0.0.1:5178,http://localhost:5178}

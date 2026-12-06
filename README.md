@@ -20,7 +20,7 @@ java -jar target\tech-blog-server-1.0.0.jar
 ```
 
 - 地址：`http://127.0.0.1:8090/`
-- 默认作者：`admin` / `admin123`
+- 本地默认账号见 `deploy/.env.example`（`BLOG_ADMIN_USER` / `BLOG_ADMIN_PASSWORD`）。**上线前务必改密码与 `BLOG_JWT_SECRET`，勿提交真实 `.env`。**
 
 ### 前端热更新
 
@@ -34,9 +34,10 @@ Vite：`http://127.0.0.1:5178/`（代理 `/api`、`/uploads` 到 8090）
 
 ## URL 约定
 
-`/{accountSlug}/{kbSlug}/{docSlug}`
+- 公开：`/{kbSlug}`、`/{kbSlug}/{docSlug}`
+- 专享分享：`/s/{token}`
 
-三段均为服务端生成的随机短 ID，创建后不随标题变更。
+短 ID 由服务端生成，创建后不随标题变更。
 
 ## 打包
 
