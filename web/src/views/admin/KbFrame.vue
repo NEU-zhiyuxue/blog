@@ -221,7 +221,7 @@ async function create(kind) {
 }
 
 function jump(index) {
-  const heads = document.querySelectorAll('.kb-work-main .tiptap h1, .kb-work-main .tiptap h2, .kb-work-main .tiptap h3, .kb-work-main .prose h1, .kb-work-main .prose h2, .kb-work-main .prose h3')
+  const heads = document.querySelectorAll('.kb-work-main .tiptap h1, .kb-work-main .tiptap h2, .kb-work-main .tiptap h3, .kb-work-main .tiptap h4, .kb-work-main .tiptap h5, .kb-work-main .prose h1, .kb-work-main .prose h2, .kb-work-main .prose h3, .kb-work-main .prose h4, .kb-work-main .prose h5')
   heads[index]?.scrollIntoView({ block: 'start' })
 }
 

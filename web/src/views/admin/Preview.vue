@@ -113,7 +113,7 @@ function bindChrome() {
 function applyHtml(html) {
   const d = document.createElement('div')
   d.innerHTML = html || ''
-  ;[...d.querySelectorAll('h1,h2,h3')].forEach((el, i) => {
+  ;[...d.querySelectorAll('h1,h2,h3,h4,h5')].forEach((el, i) => {
     if (!el.id) el.id = `h-${i}`
   })
   d.querySelectorAll('p').forEach(p => {

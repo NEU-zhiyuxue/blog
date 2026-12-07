@@ -16,6 +16,9 @@
   --s5: 24px;
   --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --sidebar: 232px;
+  --outline: 168px;
+  --doc-title-size: 26px;
+  --prose-size: 15px;
 }
 
 * { box-sizing: border-box; }
@@ -106,7 +109,7 @@ textarea.input {
 }
 .kb-work {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-columns: minmax(0, 1fr) var(--outline);
   height: calc(100vh - 48px);
   min-height: 0;
 }
@@ -663,7 +666,7 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
 
 .doc-read {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 168px;
+  grid-template-columns: minmax(0, 1fr) var(--outline);
   min-height: 0;
   flex: 1;
 }
@@ -684,7 +687,7 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
 .doc-body h1.doc-title,
 .title-input {
   margin: 0 0 var(--s3);
-  font-size: 26px;
+  font-size: var(--doc-title-size);
   font-weight: 700;
   line-height: 1.35;
 }
@@ -700,13 +703,19 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
 .doc-meta-sep { opacity: 0.6; }
 .prose {
   line-height: 1.75;
-  font-size: 15px;
+  font-size: var(--prose-size);
   color: var(--ink);
 }
-.prose h1, .prose h2, .prose h3 {
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5 {
   margin: 1.4em 0 0.6em;
   line-height: 1.35;
+  font-weight: 700;
 }
+.prose h1 { font-size: 24px; }
+.prose h2 { font-size: 21px; }
+.prose h3 { font-size: 18px; }
+.prose h4 { font-size: 16px; }
+.prose h5 { font-size: var(--prose-size); font-weight: 600; }
 .prose p { margin: 0.8em 0; min-height: 1.6em; }
 .prose p:empty::before,
 .prose p:has(> br:only-child)::before {
@@ -1277,6 +1286,9 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
   font-size: 12px;
   color: var(--muted);
   background: var(--surface);
+  width: var(--outline);
+  box-sizing: border-box;
+  min-width: 0;
 }
 .outline-title {
   font-weight: 600;
@@ -1289,10 +1301,40 @@ body.tree-dragging-body, body.tree-dragging-body * { cursor: grabbing; user-sele
   padding: 4px 0;
   color: var(--muted);
   line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .outline a:hover { color: var(--accent); }
 .outline .l2 { padding-left: 10px; }
 .outline .l3 { padding-left: 20px; }
+.outline .l4 { padding-left: 30px; }
+.outline .l5 { padding-left: 40px; }
+.layout-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  z-index: 40;
+  cursor: col-resize;
+  touch-action: none;
+}
+.side > .layout-resize,
+.kb-side-fill > .layout-resize {
+  right: -3px;
+}
+.outline > .layout-resize {
+  left: -3px;
+}
+.layout-resize:hover,
+html.is-resizing-layout .layout-resize {
+  background: rgba(26, 115, 168, 0.18);
+}
+html.is-resizing-layout {
+  cursor: col-resize;
+}
+html.is-resizing-layout * {
+  cursor: col-resize !important;
+}
 
 .table {
   width: 100%;

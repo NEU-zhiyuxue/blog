@@ -28,6 +28,8 @@
         <option value="h1">标题1</option>
         <option value="h2">标题2</option>
         <option value="h3">标题3</option>
+        <option value="h4">标题4</option>
+        <option value="h5">标题5</option>
       </select>
       <span class="tool-sep"></span>
       <button type="button" class="tool-btn" title="加粗" :class="{ 'is-active': editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()"><svg viewBox="0 0 24 24"><path d="M7 5h7a4 4 0 0 1 0 8H7z"/><path d="M7 13h8a4 4 0 0 1 0 8H7z"/></svg></button>
@@ -153,6 +155,8 @@ const blockValue = computed(() => {
   if (ed.isActive('heading', { level: 1 })) return 'h1'
   if (ed.isActive('heading', { level: 2 })) return 'h2'
   if (ed.isActive('heading', { level: 3 })) return 'h3'
+  if (ed.isActive('heading', { level: 4 })) return 'h4'
+  if (ed.isActive('heading', { level: 5 })) return 'h5'
   return 'p'
 })
 
@@ -214,7 +218,7 @@ async function load() {
   title.value = res.title || ''
   editor.value = new Editor({
     extensions: [
-      StarterKit.configure({ codeBlock: false }),
+      StarterKit.configure({ codeBlock: false, heading: { levels: [1, 2, 3, 4, 5] } }),
       YuqueCodeBlock,
       MathBlock,
       MathInline,

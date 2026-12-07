@@ -58,7 +58,7 @@ export function buildOutline(html) {
   if (!html) return []
   const div = document.createElement('div')
   div.innerHTML = html
-  const nodes = [...div.querySelectorAll('h1,h2,h3')]
+  const nodes = [...div.querySelectorAll('h1,h2,h3,h4,h5')]
   return nodes.map((el, i) => {
     const id = el.id || `h-${i}`
     el.id = id
